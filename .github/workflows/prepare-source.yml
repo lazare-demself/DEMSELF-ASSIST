@@ -1,0 +1,28 @@
+name: Prepare 0.1.8 source archive
+on:
+  push:
+    branches:
+      - v0.1.9-rebuild
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+      - name: Extract base archive
+        run: |
+          mkdir -p extracted
+          unzip -q DEMSELF_ASSIST_0.1.8_ANDROID_SDK_AUTO_DETECT.zip -d extracted
+          test -d extracted/DEMSELF_ASSIST
+          find extracted/DEMSELF_ASSIST -maxdepth 4 -type f | sort
+      - name: Upload extracted source
+        uses: actions/upload-artifact@v4
+        with:
+          name: demself-assist-0.1.8-source
+          path: extracted/DEMSELF_ASSIST/
+          if-no-files-found: error
+          retention-days: 7
